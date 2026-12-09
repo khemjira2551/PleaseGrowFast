@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>เข้าสู่ระบบลูกค้า - Wonky Wonderland</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background: #f4f7f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 380px; }
+        input { width: 100%; padding: 10px; margin: 6px 0 15px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #2e7d32; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+        .alert { padding: 10px; background: #fff8e1; color: #f57f17; border-radius: 6px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2 style="margin-top:0; color:#2e7d32;">🥬 เข้าสู่ระบบลูกค้า</h2>
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}<div class="alert">{{ messages[0] }}</div>{% endif %}
+    {% endwith %}
+    <form method="POST">
+        <label>เบอร์โทรศัพท์:</label>
+        <input type="text" name="phone" required>
+        <label>รหัสผ่าน:</label>
+        <input type="password" name="password" required>
+        <button type="submit">เข้าสู่ระบบ</button>
+    </form>
+    <p style="text-align:center; margin-bottom:0;">
+        ยังไม่มีบัญชี? <a href="{{ url_for('register') }}">สมัครสมาชิก</a> | <a href="{{ url_for('index') }}">หน้าแรก</a>
+    </p>
+</div>
+</body>
+</html>

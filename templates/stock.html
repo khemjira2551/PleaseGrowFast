@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>คลังสต็อก สมาชิก และประวัติบิล - Wonky Wonderland</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background: #f4f7f5; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1150px; margin: auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e0e8e3; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .btn { padding: 8px 14px; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; font-size: 14px; display: inline-block; }
+        .btn-green { background: #2e7d32; color: white; }
+        .btn-blue { background: #1976d2; color: white; }
+        .btn-orange { background: #ef6c00; color: white; }
+        .btn-gray { background: #607d8b; color: white; }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-box { background: #f1f8e9; border: 1px solid #c8e6c9; padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-box h2 { margin: 5px 0 0; color: #1b5e20; }
+        .section-title { background: #e8f5e9; padding: 10px 15px; border-left: 5px solid #2e7d32; margin: 25px 0 12px; font-size: 18px; font-weight: bold; color: #1b5e20; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; vertical-align: top; }
+        th { background: #f5f5f5; }
+        .badge-ok { background: #e8f5e9; color: #2e7d32; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 12px; }
+        .badge-low { background: #fff3e0; color: #e65100; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 12px; }
+        .badge-out { background: #ffebee; color: #c62828; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h2 style="margin:0; color:#2e7d32;">📦 คลังข้อมูลระบบ (สต็อกสินค้า • สมาชิก • ประวัติบิล)</h2>
+            <small>ฐานข้อมูลกลาง Wonky Wonderland</small>
+        </div>
+        <div>
+            <a href="{{ url_for('admin') }}" class="btn btn-green">⚙ ไปหน้าจัดการสต็อก</a>
+            <a href="{{ url_for('export_stock_json') }}" class="btn btn-orange">💾 โหลดไฟล์ stock.json</a>
+            <a href="{{ url_for('index') }}" class="btn btn-gray">← กลับหน้าร้าน</a>
+        </div>
+    </div>
+
+    <div class="summary-grid">
+        <div class="stat-box">
+            <div>ผักคงเหลือรวมทั้งหมด</div>
+            <h2>{{ format_num(total_stock_kg) }} กก.</h2>
+        </div>
+        <div class="stat-box">
+            <div>จำนวนสวนเกษตรกร</div>
+            <h2>{{ farms|length }} สวน</h2>
+        </div>
+        <div class="stat-box">
+            <div>สมาชิกในระบบทั้งหมด</div>
+            <h2>{{ users|length }} คน</h2>
+        </div>
+        <div class="stat-box">
+            <div>ประวัติบิลทั้งหมด</div>
+            <h2>{{ orders|length }} บิล</h2>
+        </div>
+    </div>
+
+    <div class="section-title">1. รายการสต็อกสินค้าคงเหลือแต่ละสวน</div>
+    <table>
+        <tr>
+            <th>รหัสสวน</th>
+            <th>ชื่อผัก</th>
+            <th>ชื่อสวนเกษตรกร</th>
+            <th>ราคาขาย/กก.</th>
+            <th>สต็อกคงเหลือ</th>
+            <th>ยอดขายสะสมของสวน</th>
+            <th>สถานะสต็อก</th>
+        </tr>
+        {% for f in farms %}
+        <tr>
+            <td>#{{ f.id }}</td>
+            <td><strong>{{ f.vegetable }}</strong></td>
+            <td>{{ f.farm_name }}</td>
+            <td>{{ format_num(f.price) }} บาท</td>
+            <td><strong>{{ format_num(f.stock) }} กก.</strong></td>
+            <td>{{ format_num(f.sold_amount) }} บาท</td>
+            <td>
+                {% if f.stock <= 0 %}
+                    <span class="badge-out">สินค้าหมด</span>
+                {% elif f.stock <= 10 %}
+                    <span class="badge-low">ใกล้หมด</span>
+                {% else %}
+                    <span class="badge-ok">พร้อมขาย</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="section-title">2. ฐานข้อมูลสมาชิกลูกค้า ({{ users|length }} คน)</div>
+    <table>
+        <tr>
+            <th>รหัสสมาชิก</th>
+            <th>ชื่อ-นามสกุล</th>
+            <th>เบอร์โทรศัพท์ (ล็อกอิน)</th>
+            <th>ที่อยู่จัดส่งเริ่มต้น</th>
+        </tr>
+        {% if users %}
+            {% for u in users %}
+            <tr>
+                <td>#{{ u.id }}</td>
+                <td><strong>{{ u.name }}</strong></td>
+                <td>{{ u.phone }}</td>
+                <td>{{ u.address }}</td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr><td colspan="4" style="text-align:center; color:#777;">ยังไม่มีข้อมูลสมาชิกในระบบ</td></tr>
+        {% endif %}
+    </table>
+
+    <div class="section-title">3. ประวัติบิลและการสั่งซื้อทั้งหมด ({{ orders|length }} รายการ)</div>
+    <table>
+        <tr>
+            <th>เลขที่บิล</th>
+            <th>วัน-เวลาที่สั่ง</th>
+            <th>ลูกค้า (เบอร์โทร)</th>
+            <th>ที่อยู่จัดส่งในบิล</th>
+            <th>รายการที่สั่ง</th>
+            <th>จำนวน</th>
+            <th>ยอดรวม</th>
+            <th>สถานะ</th>
+            <th>ใบเสร็จ</th>
+        </tr>
+        {% if orders %}
+            {% for o in orders %}
+            <tr>
+                <td>#{{ o.id }}</td>
+                <td>{{ o.created_at }}</td>
+                <td><strong>{{ o.customer_name or 'ไม่ระบุ' }}</strong><br><small>{{ o.phone or '-' }}</small></td>
+                <td><small>{{ o.address or '-' }}</small></td>
+                <td>{{ o.vegetable }}<br><small style="color:#666;">({{ o.farm_name }})</small></td>
+                <td>{{ format_num(o.quantity) }} กก.</td>
+                <td><strong>{{ format_num(o.total_price) }} บ.</strong></td>
+                <td>
+                    {% if o.status == 'completed' %}
+                        <span class="badge-ok">สำเร็จ</span>
+                    {% else %}
+                        <span class="badge-out">ยกเลิก</span>
+                    {% endif %}
+                </td>
+                <td><a href="{{ url_for('receipt', order_id=o.id) }}" target="_blank" class="btn btn-blue" style="padding:4px 8px; font-size:12px;">ดูใบเสร็จ</a></td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr><td colspan="9" style="text-align:center; color:#777;">ยังไม่มีประวัติบิลในระบบ</td></tr>
+        {% endif %}
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ใบเสร็จรับเงิน #{{ order.id }} - Wonky Wonderland</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background: #eee; padding: 20px; }
+        .receipt-box { max-width: 550px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px dashed #ccc; padding-bottom: 15px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border-bottom: 1px solid #eee; padding: 10px 5px; text-align: left; }
+        .total { text-align: right; font-size: 18px; font-weight: bold; color: #2e7d32; margin-top: 15px; }
+        .actions { text-align: center; margin-top: 25px; }
+        .btn { padding: 10px 18px; border-radius: 6px; border: none; cursor: pointer; text-decoration: none; font-size: 14px; display: inline-block; }
+        .btn-print { background: #1976d2; color: white; }
+        .btn-back { background: #607d8b; color: white; }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .receipt-box { box-shadow: none; border: none; }
+            .actions { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="receipt-box">
+    <div class="header">
+        <h2 style="margin:0; color:#2e7d32;">🥬 Wonky Wonderland</h2>
+        <p style="margin:5px 0;">ใบเสร็จรับเงินอย่างย่อ (Receipt)</p>
+        <small>เลขที่บิล: #{{ order.id }} | วันที่: {{ order.created_at }}</small>
+    </div>
+
+    <p><strong>ลูกค้า:</strong> {{ order.customer_name }} ({{ order.phone }})</p>
+    <p><strong>ที่อยู่จัดส่ง:</strong> {{ order.address }}</p>
+
+    <table>
+        <tr>
+            <th>รายการสินค้า</th>
+            <th>จำนวน</th>
+            <th>ราคา/กก.</th>
+            <th style="text-align:right;">รวม</th>
+        </tr>
+        <tr>
+            <td>{{ order.vegetable }}<br><small style="color:#666;">{{ order.farm_name }}</small></td>
+            <td>{{ format_num(order.quantity) }} กก.</td>
+            <td>{{ format_num(order.price) }} บ.</td>
+            <td style="text-align:right;">{{ format_num(order.total_price) }} บ.</td>
+        </tr>
+    </table>
+
+    <div class="total">
+        ยอดชำระสุทธิ: {{ format_num(order.total_price) }} บาท
+    </div>
+
+    <div class="actions">
+        <button onclick="window.print()" class="btn btn-print">🖨️ พิมพ์ใบเสร็จ / บันทึก PDF</button>
+        <a href="{{ url_for('index') }}" class="btn btn-back">← กลับหน้าสั่งซื้อ</a>
+    </div>
+</div>
+</body>
+</html>
